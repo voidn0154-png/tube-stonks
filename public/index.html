@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0f12">
+<meta name="description" content="Trade creator stocks in a playful virtual market. Buy low, sell high, and climb the leaderboard.">
+<link rel="icon" href="data:,">
+<title>TUBE STONKS 📈</title>
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#0d0f12;--panel:#161a20;--panel2:#1d2229;--line:#262c35;
+    --text:#e8ecf1;--dim:#8a94a3;--green:#22e07a;--red:#ff4d5e;--accent:#7c5cff;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    max-width:480px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;overflow:hidden;
+    background:var(--bg);color:var(--text);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  }
+  button,input,textarea{font:inherit}
+  header{padding:14px 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+  header h1{font-size:20px;font-weight:800;letter-spacing:1px}
+  header h1 span{color:var(--green)}
+  #dayBadge{font-size:11px;color:var(--dim);text-align:right;line-height:1.4}
+  #dayBadge b{color:var(--text);font-size:13px}
+  main{flex:1;overflow-y:auto;padding:12px 12px 8px;-webkit-overflow-scrolling:touch}
+  .view{display:none;animation:fade .18s ease}
+  .view.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+  .networth{background:linear-gradient(135deg,#171b23,#12151a);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+  .networth .label{font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1.5px}
+  .networth .val{font-size:26px;font-weight:800;margin-top:2px}
+  .networth .sub{font-size:12px;color:var(--dim);margin-top:2px}
+  .up{color:var(--green)}.down{color:var(--red)}
+  .tickbtn{width:100%;padding:13px;border:0;border-radius:var(--radius);background:linear-gradient(135deg,#22e07a,#0fa858);color:#04150b;font-size:15px;font-weight:800;letter-spacing:1px;cursor:pointer;box-shadow:0 4px 14px #22e07a40;margin-bottom:12px}
+  .tickbtn:active{transform:scale(.98)}
+  .stock{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:10px;cursor:pointer}
+  .stock:active{background:var(--panel2)}
+  .avatar{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700}
+  .s-info{flex:1;min-width:0}.s-name{font-weight:700;font-size:14px}.s-handle{font-size:11px;color:var(--dim)}
+  .s-price{text-align:right}.s-price .p{font-weight:700;font-size:14px}
+  .badge{font-size:11px;font-weight:700;padding:2px 7px;border-radius:20px;display:inline-block;margin-top:3px}
+  .badge.up{background:#22e07a24;color:var(--green)}.badge.down{background:#ff4d5e24;color:var(--red)}
+  .spark{width:56px;height:26px;flex-shrink:0}.own-dot{font-size:10px;color:var(--accent);font-weight:700}
+  .section-title{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--dim);margin:14px 2px 8px}
+  .pos-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:8px;cursor:pointer}
+  .pos-l .nm{font-weight:700;font-size:14px}.pos-l .sub{font-size:11px;color:var(--dim)}.pos-r{text-align:right;flex-shrink:0}.pos-r .v{font-weight:700;font-size:13px}
+  .empty{color:var(--dim);font-size:13px;text-align:center;padding:30px 10px}
+  .news-item{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--dim);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px}
+  .news-item .n-meta{font-size:10px;color:var(--dim);margin-bottom:3px;text-transform:uppercase;letter-spacing:1px}
+  .news-item.good{border-left-color:var(--green)}.news-item.bad{border-left-color:var(--red)}
+  .rank-row{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-bottom:8px}
+  .rank-row.me{border-color:var(--accent);background:linear-gradient(135deg,#1c1830,#161a20)}
+  .rank-num{width:26px;height:26px;border-radius:50%;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0}
+  .rank-row.me .rank-num{background:var(--accent);color:#fff}.rank-name{flex:1;font-weight:600;font-size:14px}.rank-val{font-weight:700;font-size:14px}
+  .contact-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px}
+  .contact-card label{display:block;font-size:12px;color:var(--dim);margin-bottom:6px}
+  .contact-card input,.contact-card textarea{width:100%;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:14px;margin-bottom:12px}
+  .contact-card textarea{min-height:120px;resize:vertical}
+  .contact-card input:focus,.contact-card textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .overlay{position:fixed;inset:0;background:#000a;display:none;z-index:50;align-items:flex-end;justify-content:center}
+  .overlay.open{display:flex}
+  .sheet{background:var(--panel);width:100%;max-width:480px;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line);animation:slideup .2s ease}
+  @keyframes slideup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .sheet h2{font-size:16px;display:flex;align-items:center;gap:10px}
+  .sheet .big-price{font-size:24px;font-weight:800;margin:6px 0 2px}
+  .qty-row{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--panel2);border-radius:12px;padding:10px 14px;margin:12px 0}
+  .qty-row .q{font-size:22px;font-weight:800}.qbtns{display:flex;gap:6px}
+  .qbtns button{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-weight:700;font-size:13px;cursor:pointer}
+  .calc{font-size:12px;color:var(--dim);line-height:1.7;margin-bottom:12px}.calc b{color:var(--text)}
+  .trade-btns{display:flex;gap:10px}.trade-btns button{flex:1;padding:13px;border:0;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer}
+  .buy{background:var(--green);color:#04150b}.sell{background:var(--red);color:#fff}.sell:disabled,.buy:disabled{opacity:.4}
+  .close-x{background:none;border:0;color:var(--dim);font-size:22px;margin-left:auto;cursor:pointer;line-height:1}
+  #adSlot{flex-shrink:0;margin:0 12px calc(8px + env(safe-area-inset-bottom));height:54px;border:1px dashed #333b47;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#5b6675;font-size:11px;letter-spacing:2px;text-transform:uppercase;background:#ffffff05}
+  nav{flex-shrink:0;display:flex;border-top:1px solid var(--line);background:var(--panel);padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;min-width:0;background:none;border:0;color:var(--dim);padding:9px 0 8px;font-size:10px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button .ic{font-size:18px}nav button.active{color:var(--green)}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:140px;z-index:99;background:#222a35;color:var(--text);border:1px solid var(--line);padding:9px 18px;border-radius:24px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90%;text-align:center}
+  .toast.show{opacity:1}
+  @media(max-width:360px){.stock{gap:7px;padding:10px}.spark{width:42px}.qbtns{gap:4px}.qbtns button{padding:8px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>TUBE <span>STONKS</span></h1>
+  <div id="dayBadge">Day <b id="dayNum">1</b><br><span id="clockStr"></span></div>
+</header>
+
+<main id="main">
+  <section class="view active" id="view-market">
+    <div class="networth">
+      <div class="label">Net Worth</div>
+      <div class="val" id="nwVal">₹10,000</div>
+      <div class="sub" id="nwSub">Cash ₹10,000 · Invested ₹0</div>
+    </div>
+    <button class="tickbtn" id="tickBtn">⚡ NEXT DAY · MARKET TICK</button>
+    <div class="section-title">Live Market</div>
+    <div id="stockList"></div>
+  </section>
+
+  <section class="view" id="view-portfolio">
+    <div class="networth">
+      <div class="label">Portfolio Value</div>
+      <div class="val" id="pfVal">₹0</div>
+      <div class="sub" id="pfSub">0 positions · Cash ₹10,000</div>
+    </div>
+    <div class="section-title">Your Holdings <span style="text-transform:none;letter-spacing:0">· tap to trade</span></div>
+    <div id="posList"></div>
+  </section>
+
+  <section class="view" id="view-news">
+    <div class="section-title">Market Feed 📰</div>
+    <div id="newsList"></div>
+  </section>
+
+  <section class="view" id="view-ranks">
+    <div class="section-title">Leaderboard 🏆</div>
+    <div id="rankList"></div>
+  </section>
+
+  <section class="view" id="view-contact">
+    <div class="section-title">Contact ✉️</div>
+    <form class="contact-card" id="contactForm">
+      <label for="contactName">Name</label>
+      <input id="contactName" name="name" autocomplete="name" required maxlength="100">
+      <label for="contactEmail">Email</label>
+      <input id="contactEmail" name="email" type="email" autocomplete="email" required maxlength="254">
+      <label for="contactMessage">Message</label>
+      <textarea id="contactMessage" name="message" required maxlength="5000"></textarea>
+      <button class="tickbtn" type="submit">✉️ SEND MESSAGE</button>
+    </form>
+  </section>
+</main>
+
+<div id="adSlot" aria-label="Advertisement placeholder">Ad Space — 320×50 banner</div>
+<nav aria-label="Main navigation">
+  <button data-view="market" class="active"><span class="ic">📈</span>Market</button>
+  <button data-view="portfolio"><span class="ic">💼</span>Portfolio</button>
+  <button data-view="news"><span class="ic">📰</span>News</button>
+  <button data-view="ranks"><span class="ic">🏆</span>Ranks</button>
+  <button data-view="contact"><span class="ic">✉️</span>Contact</button>
+</nav>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Trade stock"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+const START_CASH = 10000;
+const KEY = 'tubeStonksSave_v1';
+const STOCKS = [
+  {sym:'CTECH',name:'CarryTech',handle:'@carrytech_official',emoji:'📱',hue:265,price:180},
+  {sym:'MRCH',name:'MrChallenge',handle:'@mrchallenge',emoji:'🥊',hue:35,price:250},
+  {sym:'DVLG',name:'DesiVlogz',handle:'@desivlogz',emoji:'🛺',hue:200,price:95},
+  {sym:'FFGE',name:'FactForge',handle:'@factforge',emoji:'🧠',hue:150,price:140},
+  {sym:'HLORE',name:'HorrorLore',handle:'@horrorlore',emoji:'👻',hue:340,price:75},
+  {sym:'GGMR',name:'GamerGully',handle:'@gamergully',emoji:'🎮',hue:110,price:210},
+  {sym:'COOK',name:'ChaiStallChef',handle:'@chaistallchef',emoji:'🍳',hue:15,price:120},
+  {sym:'GYMK',name:'GymKakas',handle:'@gymkakas',emoji:'💪',hue:225,price:160},
+  {sym:'MEMEZ',name:'Memezilla',handle:'@memezilla',emoji:'😂',hue:55,price:60},
+  {sym:'ASMR',name:'SlimeASMR',handle:'@slimeasmr',emoji:'🫧',hue:290,price:110}
+];
+const AI_RIVALS = [
+  {name:'GhostTrader99',emoji:'🕶️'},{name:'PaisaPro',emoji:'🤵'},
+  {name:'BullRaja',emoji:'🐂'},{name:'CryptoKaki',emoji:'🦎'},{name:'DhandaQueen',emoji:'👑'}
+];
+const GOOD_EVENTS = [
+  {t:'VIRAL BOOST',ch:'+25%',p:.10,msg:['{s} dropped a viral short — 50M views overnight!','{s} gets a collab with a global star!','Internet obsessed with {s}’s new series!']},
+  {t:'BRAND DEAL',ch:'+12%',p:.08,msg:['{s} signs a mega brand sponsorship.','{s} lands a streaming feature deal!']},
+  {t:'AWARD WIN',ch:'+8%',p:.06,msg:['{s} wins Creator of the Year!']}
+];
+const BAD_EVENTS = [
+  {t:'CANCELLED',ch:'-30%',p:.07,msg:['{s} caught in a huge controversy — trending for wrong reasons!','Boycott trends against {s}!']},
+  {t:'DEMONETIZED',ch:'-15%',p:.07,msg:['{s} channel demonetized by the platform.','{s} loses ad revenue after a policy strike.']},
+  {t:'DRAMA',ch:'-8%',p:.07,msg:['{s} involved in an ugly public feud.','{s}’s exposé video backfires.']}
+];
+
+function freshState(){
+  return {
+    day:1,cash:START_CASH,
+    stocks:STOCKS.map(s=>({sym:s.sym,price:s.price,hist:Array.from({length:24},(_,i)=>+(s.price*(1+(Math.random()-.5)*.02*(i/12))).toFixed(2)),chg:0})),
+    holdings:{},
+    rivals:AI_RIVALS.map(r=>({...r,net:START_CASH+Math.round((Math.random()-.4)*800)})),
+    news:[{meta:'Day 1',good:true,txt:'Markets open. Welcome to TUBE STONKS — buy low, sell high, dodge the cancellation.'}]
+  };
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||freshState()}catch{S=freshState()}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const fmt=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const stockOf=sym=>S.stocks.find(x=>x.sym===sym);
+const metaOf=sym=>STOCKS.find(x=>x.sym===sym);
+const investedValue=()=>S.stocks.reduce((sum,st)=>sum+st.price*(S.holdings[st.sym]?.shares||0),0);
+const netWorth=()=>S.cash+investedValue();
+
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(el._timer);el._timer=setTimeout(()=>el.classList.remove('show'),1800);
+}
+function spark(hist,up){
+  const w=56,h=26,min=Math.min(...hist),max=Math.max(...hist),range=max-min||1;
+  const points=hist.map((v,i)=>`${i/(hist.length-1)*w},${h-2-(v-min)/range*(h-4)}`).join(' ');
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${points}" fill="none" stroke="${up?'var(--green)':'var(--red)'}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+}
+function renderMarket(){
+  document.getElementById('dayNum').textContent=S.day;
+  const worth=netWorth(),net=document.getElementById('nwVal');
+  net.textContent=fmt(worth);net.className='val '+(worth>=START_CASH?'up':'down');
+  document.getElementById('nwSub').textContent=`Cash ${fmt(S.cash)} · Invested ${fmt(investedValue())}`;
+  document.getElementById('stockList').innerHTML=S.stocks.map(st=>{
+    const m=metaOf(st.sym),owned=S.holdings[st.sym]?.shares||0,up=st.chg>=0;
+    return `<div class="stock" data-sym="${st.sym}" tabindex="0" role="button" aria-label="Trade ${m.name}">
+      <div class="avatar" style="background:hsl(${m.hue} 55% 30%)">${m.emoji}</div>
+      <div class="s-info"><div class="s-name">${m.name}</div><div class="s-handle">${m.handle} ${owned?`<span class="own-dot">· ${owned} owned</span>`:''}</div></div>
+      ${spark(st.hist.slice(-24),st.chg>=0)}
+      <div class="s-price"><div class="p">${fmt(st.price)}</div><span class="badge ${up?'up':'down'}">${up?'▲':'▼'} ${Math.abs(st.chg).toFixed(1)}%</span></div>
+    </div>`;
+  }).join('');
+}
+function renderPortfolio(){
+  const value=investedValue(),positions=Object.keys(S.holdings).filter(k=>S.holdings[k].shares>0).length;
+  document.getElementById('pfVal').textContent=fmt(value);
+  document.getElementById('pfSub').textContent=`${positions} positions · Cash ${fmt(S.cash)}`;
+  const rows=S.stocks.map(st=>{
+    const holding=S.holdings[st.sym];if(!holding||holding.shares<=0)return '';
+    const m=metaOf(st.sym),current=holding.shares*st.price,cost=holding.shares*holding.avgCost,pl=current-cost,pct=cost?pl/cost*100:0;
+    return `<div class="pos-row" data-sym="${st.sym}" tabindex="0" role="button" aria-label="Trade your ${m.name} holding">
+      <div class="pos-l"><div class="nm">${m.emoji} ${m.name}</div><div class="sub">${holding.shares} sh @ avg ${fmt(holding.avgCost)} · now ${fmt(st.price)}</div></div>
+      <div class="pos-r"><div class="v">${fmt(current)}</div><div class="v ${pl>=0?'up':'down'}">${pl>=0?'+':'−'}${fmt(Math.abs(pl))} (${pl>=0?'+':''}${pct.toFixed(1)}%)</div></div>
+    </div>`;
+  }).join('');
+  document.getElementById('posList').innerHTML=rows||'<div class="empty">No holdings yet.<br>Go to Market and buy your first stonk! 📈</div>';
+}
+function renderNews(){
+  document.getElementById('newsList').innerHTML=S.news.map(item=>
+    `<div class="news-item ${item.good?'good':'bad'}"><div class="n-meta">${item.meta}</div>${item.txt}</div>`
+  ).join('');
+}
+function renderRanks(){
+  const rows=[{name:'YOU',emoji:'🫵',net:netWorth(),me:true},...S.rivals].sort((a,b)=>b.net-a.net);
+  document.getElementById('rankList').innerHTML=rows.map((r,i)=>
+    `<div class="rank-row ${r.me?'me':''}"><div class="rank-num">${i+1}</div><div class="rank-name">${r.emoji} ${r.name}</div><div class="rank-val ${r.net>=START_CASH?'up':'down'}">${fmt(r.net)}</div></div>`
+  ).join('')+'<div class="empty" style="padding:12px">Beat the rivals. ₹10,000 is just the start.</div>';
+}
+function renderAll(){renderMarket();renderPortfolio();renderNews();renderRanks()}
+
+function tick(){
+  S.day++;
+  S.stocks.forEach(st=>{
+    const prev=st.price,m=metaOf(st.sym),vol=.025+(m.hue%7)*.004;
+    let price=Math.max(5,prev*(1+(Math.random()*2-1)*vol+(Math.random()<.5?.004:-.003)));
+    for(const ev of [...GOOD_EVENTS,...BAD_EVENTS]){
+      if(Math.random()<ev.p){
+        const pct=parseFloat(ev.ch)/100;
+        price=prev*(1+pct)*(1+(Math.random()-.5)*.02);
+        S.news.unshift({meta:`Day ${S.day} · ${ev.t}`,good:pct>0,txt:ev.msg[Math.floor(Math.random()*ev.msg.length)].replace('{s}',m.name)});
+        break;
+      }
+    }
+    price=+price.toFixed(2);st.price=price;st.chg=(price-prev)/prev*100;st.hist.push(price);
+    if(st.hist.length>40)st.hist.shift();
+  });
+  S.rivals.forEach(r=>{r.net=Math.max(500,r.net*(1+Math.random()*.09-.03))});
+  S.news=S.news.slice(0,40);save();renderAll();toast(`Day ${S.day} — market moved ⚡`);
+}
+
+let tradeQty=1,tradeSym=null;
+function openSheet(sym){
+  if(!stockOf(sym)||!metaOf(sym))return;
+  tradeSym=sym;tradeQty=1;
+  document.getElementById('overlay').classList.add('open');renderSheet();
+  document.getElementById('closeSheet').focus();
+}
+function closeSheet(){document.getElementById('overlay').classList.remove('open');tradeSym=null}
+function renderSheet(){
+  const st=stockOf(tradeSym),m=metaOf(tradeSym);
+  if(!st||!m)return;
+  const holding=S.holdings[tradeSym]||{shares:0,avgCost:0};
+  const cost=tradeQty*st.price,maxBuy=Math.floor(S.cash/st.price),cashAfter=S.cash-cost;
+  const canBuy=tradeQty>0&&cashAfter>=0,canSell=tradeQty>0&&tradeQty<=holding.shares;
+  const sellValue=tradeQty*st.price,pl=holding.shares>0?(st.price-holding.avgCost)*holding.shares:0;
+  document.getElementById('sheet').innerHTML=`
+    <h2><span class="avatar" style="background:hsl(${m.hue} 55% 30%);width:34px;height:34px;font-size:15px">${m.emoji}</span>${m.name}<button class="close-x" id="closeSheet" aria-label="Close">✕</button></h2>
+    <div class="big-price">${fmt(st.price)} <span class="badge ${st.chg>=0?'up':'down'}">${st.chg>=0?'▲':'▼'} ${Math.abs(st.chg).toFixed(1)}%</span></div>
+    <div class="qty-row"><span style="color:var(--dim);font-size:12px">QUANTITY</span><span class="q" id="qty">${tradeQty}</span>
+      <div class="qbtns"><button data-q="-1" aria-label="Decrease quantity">−</button><button data-q="+1" aria-label="Increase quantity">＋</button><button data-q="5">+5</button><button data-q="max">Max</button></div>
+    </div>
+    <div class="calc">Order value: <b>${fmt(cost)}</b><br>Cash after buy: <b>${fmt(cashAfter)}</b> · Max buy: <b>${maxBuy}</b> sh<br>
+      You own: <b>${holding.shares}</b> sh @ avg <b>${holding.avgCost?fmt(holding.avgCost):'—'}</b>
+      ${holding.shares?` · P&L: <b class="${pl>=0?'up':'down'}">${pl>=0?'+':'−'}${fmt(Math.abs(pl))}</b>`:''}
+    </div>
+    <div class="trade-btns"><button class="buy" id="buyBtn" ${canBuy?'':'disabled'}>BUY</button><button class="sell" id="sellBtn" ${canSell?'':'disabled'}>SELL</button></div>`;
+  document.getElementById('closeSheet').onclick=closeSheet;
+  document.querySelectorAll('.qbtns button').forEach(button=>button.onclick=()=>{
+    const value=button.dataset.q;
+    if(value==='max')tradeQty=Math.max(1,maxBuy);
+    else if(value==='+1')tradeQty++;
+    else tradeQty=Math.max(1,tradeQty+Number(value));
+    renderSheet();
+  });
+  document.getElementById('buyBtn').onclick=()=>{
+    if(!canBuy)return;
+    S.cash-=cost;
+    const current=S.holdings[tradeSym]||{shares:0,avgCost:0};
+    current.avgCost=(current.avgCost*current.shares+cost)/(current.shares+tradeQty);
+    current.shares+=tradeQty;S.holdings[tradeSym]=current;
+    save();closeSheet();renderAll();toast(`Bought ${tradeQty} ${m.name} for ${fmt(cost)} ✅`);
+  };
+  document.getElementById('sellBtn').onclick=()=>{
+    if(!canSell)return;
+    S.cash+=sellValue;holding.shares-=tradeQty;
+    if(holding.shares<=0)delete S.holdings[tradeSym];
+    save();closeSheet();renderAll();toast(`Sold ${tradeQty} ${m.name} for ${fmt(sellValue)} 💰`);
+  };
+}
+
+document.getElementById('tickBtn').addEventListener('click',tick);
+document.getElementById('overlay').addEventListener('click',event=>{if(event.target.id==='overlay')closeSheet()});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&document.getElementById('overlay').classList.contains('open'))closeSheet();
+  if((event.key==='Enter'||event.key===' ')&&event.target.matches('[data-sym]')){event.preventDefault();openSheet(event.target.dataset.sym)}
+});
+document.getElementById('main').addEventListener('click',event=>{
+  const row=event.target.closest('[data-sym]');if(row)openSheet(row.dataset.sym);
+});
+document.querySelectorAll('nav button').forEach(button=>button.addEventListener('click',()=>{
+  document.querySelectorAll('nav button').forEach(item=>item.classList.toggle('active',item===button));
+  document.querySelectorAll('.view').forEach(view=>view.classList.toggle('active',view.id===`view-${button.dataset.view}`));
+  document.getElementById('main').scrollTop=0;renderAll();
+}));
+document.getElementById('contactForm').addEventListener('submit',event=>{
+  event.preventDefault();
+  const form=new FormData(event.currentTarget);
+  const name=String(form.get('name')).trim(),email=String(form.get('email')).trim(),message=String(form.get('message')).trim();
+  const params=new URLSearchParams({
+    subject:`TUBE STONKS contact from ${name}`,
+    body:`Name: ${name}\nEmail: ${email}\n\n${message}`
+  });
+  window.location.href=`mailto:voidn0154@gmail.com?${params}`;
+});
+document.getElementById('clockStr').textContent=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+renderAll();
+</script>
+</body>
+</html>
